@@ -428,40 +428,62 @@ main {
   </div>
 </div>
   
-
 <script>
-let category='All';
-const cards=[...document.querySelectorAll('.card')], search=document.getElementById('search');
-function filter(){let q=search.value.toLowerCase(),shown=0;cards.forEach(c=>{let ok=(category==='All'||c.dataset.cat===category)&&c.dataset.title.includes(q);c.style.display=ok?'':'none';if(ok)shown++});document.getElementById('empty').style.display=shown?'none':'block'}
-document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('active'));b.classList.add('active');category=b.dataset.cat;filter()}));
-search.addEventListener('input',filter);
-document.querySelectorAll('.like').forEach(b=>b.addEventListener('click',()=>{b.classList.toggle('liked');let n=b.querySelector('span');n.textContent=Number(n.textContent)+(b.classList.contains('liked')?1:-1);b.firstChild.textContent=b.classList.contains('liked')?'♥ ':'♡ '}));
-  async function loadSupabaseWallpapers() {
-  const { data, error } = await pixoraDB
-    .from('wallpapers')
-    .select('*');
+let category = 'All';
+const search = document.getElementById('search');
 
-  if (error) {
-    console.error(error);
-    return;
-  }
-
-  const gallery = document.getElementById('gallery');
-
-  data.forEach(wallpaper => {
-    const card = document.createElement('div');
-    card.className = 'card';
-
-    card.innerHTML = `
-      <img src="${wallpaper.image_url}" alt="${wallpaper.title}">
-      <h3>${wallpaper.title}</h3>
-    `;
-
-    gallery.appendChild(card);
-  });
+function getCards() {
+  return [...document.querySelectorAll('#gallery .card')];
 }
 
-loadSupabaseWallpapers();
+function filter() {
+  const q = search.value.toLowerCase().trim();
+  let shown = 0;
+
+  getCards().forEach(card => {
+    const title = (card.dataset.title || '').toLowerCase();
+    const matchesCategory =
+      category.toLowerCase() === 'all' ||
+(card.dataset.cat || '').toLowerCase() === category.toLowerCase();
+    const matchesSearch = title.includes(q);
+
+    // Search and category filters show all matching wallpapers.
+    const visible = matchesCategory && matchesSearch &&
+      (q !== '' || category !== 'All' || card.dataset.home === 'yes');
+
+    card.style.display = visible ? '' : 'none';
+    if (visible) shown++;
+  });
+
+  document.getElementById('empty').style.display =
+    shown ? 'none' : 'block';
+}
+
+document.querySelectorAll('#filters button').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('#filters button')
+      .forEach(b => b.classList.remove('active'));
+
+    button.classList.add('active');
+    category = button.dataset.cat;
+    filter();
+  });
+});
+
+search.addEventListener('input', filter);
+
+document.getElementById('gallery').addEventListener('click', event => {
+  const button = event.target.closest('.like');
+  if (!button) return;
+
+  button.classList.toggle('liked');
+  const count = button.querySelector('span');
+  count.textContent = Number(count.textContent) +
+    (button.classList.contains('liked') ? 1 : -1);
+
+  button.firstChild.textContent =
+    button.classList.contains('liked') ? '♥ ' : '♡ ';
+});
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -491,6 +513,7 @@ declineBtn.addEventListener("click", () => {
 });
 </script>
 <script>
+
 async function loadSupabaseWallpapers() {
   const { data, error } = await pixoraDB
     .from('wallpapers')
@@ -503,20 +526,54 @@ async function loadSupabaseWallpapers() {
 
   const gallery = document.getElementById('gallery');
 
-  data.forEach(wallpaper => {
-    const card = document.createElement('div');
+  const anime = data.filter(w =>
+    (w.category || '').toLowerCase() === 'anime'
+  );
+
+  const scenery = data.filter(w =>
+    ['nature', 'aesthetic', 'night'].includes(
+      (w.category || '').toLowerCase()
+    )
+  );
+
+  const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+
+  const selected = [
+    ...shuffle(anime).slice(0, Math.ceil(anime.length / 2)),
+    ...shuffle(scenery).slice(0, Math.ceil(scenery.length / 2))
+  ];
+
+  data.forEach(w => {
+    const card = document.createElement('article');
     card.className = 'card';
 
-    card.innerHTML = `
-      <img src="${wallpaper.image_url}" alt="${wallpaper.title}">
-      <h3>${wallpaper.title}</h3>
-    `;
+    card.dataset.cat = w.category || '';
+    card.dataset.title = (w.title || '').toLowerCase();
+    card.dataset.home = selected.includes(w) ? 'yes' : 'no';
 
+    const img = document.createElement('img');
+    img.src = w.image_url;
+    img.alt = w.title || 'Wallpaper';
+    img.loading = 'lazy';
+
+    const info = document.createElement('div');
+    info.className = 'info';
+
+    const title = document.createElement('span');
+    title.className = 'title';
+    title.textContent = w.title || 'Wallpaper';
+
+    info.appendChild(title);
+    card.appendChild(img);
+    card.appendChild(info);
     gallery.appendChild(card);
   });
+
+  filter();
 }
 
 loadSupabaseWallpapers();
 </script>
+
 </body>
 </html>
