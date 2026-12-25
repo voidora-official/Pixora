@@ -520,9 +520,15 @@ async function loadSupabaseWallpapers() {
     .select('*');
 
   if (error) {
-    console.error(error);
-    return;
-  }
+  alert('Supabase error: ' + error.message);
+  console.error(error);
+  return;
+}
+
+if (!data || data.length === 0) {
+  alert('Supabase connected, but no wallpapers were returned.');
+  return;
+}
 
   const gallery = document.getElementById('gallery');
   gallery.innerHTML = '';
