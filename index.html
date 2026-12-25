@@ -448,8 +448,7 @@ function filter() {
     const matchesSearch = title.includes(q);
 
     // Show selected wallpaper on homepage;show all match when searching.
-    const visible = matchesCategory && matchesSearch &&
-  (q !== '' || category.toLowerCase() !== 'all' || card.dataset.home === 'yes');
+    const visible = matchesCategory && matchesSearch;
 
     card.style.display = visible ? '' : 'none';
     if (visible) shown++;
