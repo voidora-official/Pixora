@@ -447,9 +447,9 @@ function filter() {
 (card.dataset.cat || '').toLowerCase() === category.toLowerCase();
     const matchesSearch = title.includes(q);
 
-    // Search and category filters show all matching wallpapers.
+    // Show selected wallpaper on homepage;show all match when searching.
     const visible = matchesCategory && matchesSearch &&
-      (q !== '' || category !== 'All' || card.dataset.home === 'yes');
+  (q !== '' || category.toLowerCase() !== 'all' || card.dataset.home === 'yes');
 
     card.style.display = visible ? '' : 'none';
     if (visible) shown++;
@@ -525,6 +525,7 @@ async function loadSupabaseWallpapers() {
   }
 
   const gallery = document.getElementById('gallery');
+  gallery.innerHTML = '';
 
   const anime = data.filter(w =>
     (w.category || '').toLowerCase() === 'anime'
@@ -547,7 +548,7 @@ async function loadSupabaseWallpapers() {
     const card = document.createElement('article');
     card.className = 'card';
 
-    card.dataset.cat = w.category || '';
+    card.dataset.cat = (w.category || '').trim().toLowerCase();
     card.dataset.title = (w.title || '').toLowerCase();
     card.dataset.home = selected.includes(w) ? 'yes' : 'no';
 
