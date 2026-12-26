@@ -270,7 +270,44 @@ main {
     min-height: 260px;
   }
  } 
-  
+  .comments-section {
+  margin-top: 35px;
+  padding: 22px;
+  background: #121222;
+  border: 1px solid #26263d;
+  border-radius: 16px;
+}
+
+.comments-section h2 {
+  margin-top: 0;
+  color: #c4b5fd;
+}
+
+.comments-section p {
+  color: #aaa8c4;
+}
+
+#comment-username,
+#comment-text {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 13px;
+  background: #090914;
+  border: 1px solid #33334e;
+  border-radius: 10px;
+  color: white;
+  font: inherit;
+}
+
+#comment-text {
+  min-height: 100px;
+  resize: vertical;
+}
+
+#comments-list {
+  margin-top: 22px;
+}
 </style>
 </head>
 <body>
@@ -350,7 +387,20 @@ main {
     </article>
   </section>
   <div class="empty" id="empty">No matching wallpapers. Try another search.</div>
-  <p class="note">Demo gallery • Images are loaded from Unsplash. This starter does not yet store uploads or user accounts.</p>
+  <p class="note">Free wallpapers by Voidora.</p>
+
+<section class="comments-section" id="comments">
+  <h2>Community Comments</h2>
+  <p>Share your thoughts about Voidora.</p>
+
+  <input id="comment-username" placeholder="Your username">
+
+  <textarea id="comment-text" placeholder="Write a comment..."></textarea>
+
+  <button id="post-comment" class="primary">Post Comment</button>
+
+  <div id="comments-list"></div>
+</section>
 </main>
   
 <style>
