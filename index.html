@@ -442,10 +442,14 @@ function filter() {
 
   getCards().forEach(card => {
     const title = (card.dataset.title || '').toLowerCase();
-    const matchesCategory =
-      category.toLowerCase() === 'all' ||
-(card.dataset.cat || '').toLowerCase() === category.toLowerCase();
-    const matchesSearch = title.includes(q);
+const cat = (card.dataset.cat || '').toLowerCase();
+
+const matchesCategory =
+  category.toLowerCase() === 'all' ||
+  cat === category.toLowerCase();
+
+const matchesSearch =
+  title.includes(q) || cat.includes(q);
 
     // Show selected wallpaper on homepage;show all match when searching.
     const visible = matchesCategory && matchesSearch;
