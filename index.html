@@ -649,10 +649,115 @@ if (!data || data.length === 0) {
 loadSupabaseWallpapers();
 </script>
 <script>
-const usernameInput = document.getElementById('comment-username');
+
+ 
+
+  
+const authSection = document.getElementById('auth-section');
+const authMessage = document.getElementById('auth-message');
+
+const authName = document.getElementById('auth-name');
+const authEmail = document.getElementById('auth-email');
+const authPassword = document.getElementById('auth-password');
+
+const authSignup = document.getElementById('auth-signup');
+const authLogin = document.getElementById('auth-login');
+const authLogout = document.getElementById('auth-logout');
+
 const commentInput = document.getElementById('comment-text');
 const postButton = document.getElementById('post-comment');
 const commentsList = document.getElementById('comments-list');
+
+let currentUser = null;
+
+document.getElementById('auth-open').addEventListener('click', () => {
+  authSection.style.display =
+    authSection.style.display === 'none' ? 'block' : 'none';
+});
+
+function updateAuthUI(user) {
+  currentUser = user;
+
+  authSignup.style.display = user ? 'none' : '';
+  authLogin.style.display = user ? 'none' : '';
+  authLogout.style.display = user ? '' : 'none';
+  authName.style.display = user ? 'none' : '';
+
+  authMessage.textContent = user
+    ? 'Signed in as ' + (user.user_metadata.display_name || 'User')
+    : 'Please sign in to post comments.';
+}
+
+authSignup.addEventListener('click', async () => {
+  const name = authName.value.trim();
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  if (!name || !email || !password) {
+    authMessage.textContent = 'Fill in all three fields.';
+    return;
+  }
+
+  if (name.length > 30) {
+    authMessage.textContent = 'Display name must be 30 characters or less.';
+    return;
+  }
+
+  authSignup.disabled = true;
+
+  const { data, error } = await pixoraDB.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { display_name: name }
+    }
+  });
+
+  authSignup.disabled = false;
+
+  if (error) {
+    authMessage.textContent = error.message;
+    return;
+  }
+
+  if (data.session) {
+    authMessage.textContent = 'Account created successfully!';
+  } else {
+    authMessage.textContent =
+      'Check your email to confirm your account, then sign in.';
+  }
+});
+
+authLogin.addEventListener('click', async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  if (!email || !password) {
+    authMessage.textContent = 'Enter your email and password.';
+    return;
+  }
+
+  const { error } = await pixoraDB.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    authMessage.textContent = error.message;
+  }
+});
+
+authLogout.addEventListener('click', async () => {
+  const { error } = await pixoraDB.auth.signOut();
+
+  if (error) {
+    authMessage.textContent = error.message;
+  }
+});
+
+pixoraDB.auth.onAuthStateChange((event, session) => {
+  updateAuthUI(session?.user || null);
+});
 
 async function loadComments() {
   const { data, error } = await pixoraDB
@@ -662,7 +767,6 @@ async function loadComments() {
     .order('id', { ascending: false });
 
   if (error) {
-    console.error(error);
     commentsList.textContent = 'Could not load comments.';
     return;
   }
@@ -686,11 +790,16 @@ async function loadComments() {
 }
 
 postButton.addEventListener('click', async () => {
-  const username = usernameInput.value.trim();
-  const comment = commentInput.value.trim();
+  if (!currentUser) {
+    alert('Please sign in before commenting.');
+    return;
+  }
 
-  if (!username || !comment) {
-    alert('Enter your username and comment.');
+  const comment = commentInput.value.trim();
+  const username = currentUser.user_metadata.display_name;
+
+  if (!comment) {
+    alert('Write a comment first.');
     return;
   }
 
@@ -701,7 +810,8 @@ postButton.addEventListener('click', async () => {
     .insert({
       username,
       comment,
-      wallpaper_id: null
+      wallpaper_id: null,
+      user_id: currentUser.id
     });
 
   postButton.disabled = false;
