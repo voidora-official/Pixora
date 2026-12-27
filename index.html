@@ -636,6 +636,74 @@ if (!data || data.length === 0) {
 
 loadSupabaseWallpapers();
 </script>
+<script>
+const usernameInput = document.getElementById('comment-username');
+const commentInput = document.getElementById('comment-text');
+const postButton = document.getElementById('post-comment');
+const commentsList = document.getElementById('comments-list');
 
+async function loadComments() {
+  const { data, error } = await pixoraDB
+    .from('comments')
+    .select('id, username, comment')
+    .is('wallpaper_id', null)
+    .order('id', { ascending: false });
+
+  if (error) {
+    console.error(error);
+    commentsList.textContent = 'Could not load comments.';
+    return;
+  }
+
+  commentsList.innerHTML = '';
+
+  data.forEach(item => {
+    const box = document.createElement('div');
+    box.style.cssText =
+      'padding:12px;margin:10px 0;background:#19192b;border-radius:10px;';
+
+    const name = document.createElement('strong');
+    name.textContent = item.username;
+
+    const message = document.createElement('p');
+    message.textContent = item.comment;
+
+    box.append(name, message);
+    commentsList.appendChild(box);
+  });
+}
+
+postButton.addEventListener('click', async () => {
+  const username = usernameInput.value.trim();
+  const comment = commentInput.value.trim();
+
+  if (!username || !comment) {
+    alert('Enter your username and comment.');
+    return;
+  }
+
+  postButton.disabled = true;
+
+  const { error } = await pixoraDB
+    .from('comments')
+    .insert({
+      username,
+      comment,
+      wallpaper_id: null
+    });
+
+  postButton.disabled = false;
+
+  if (error) {
+    alert('Could not post: ' + error.message);
+    return;
+  }
+
+  commentInput.value = '';
+  await loadComments();
+});
+
+loadComments();
+</script>
 </body>
 </html>
