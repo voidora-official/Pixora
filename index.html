@@ -287,7 +287,7 @@ main {
   color: #aaa8c4;
 }
 
-#comment-username,
+  
 #comment-text {
   display: block;
   width: 100%;
@@ -328,9 +328,8 @@ main {
     aria-label="Search wallpapers"
   >
 
-  <button class="hide-mobile"
-    onclick="alert('Account sign-up will be added soon.')">
-    Sign up
+  <button class="hide-mobile" id="auth-open">
+    Sign in / Sign up
   </button>
 </header>
   
@@ -388,12 +387,25 @@ main {
   </section>
   <div class="empty" id="empty">No matching wallpapers. Try another search.</div>
   <p class="note">Free wallpapers by Voidora.</p>
+  <section id="auth-section" class="comments-section" style="display:none;">
+  <h2>Voidora Account</h2>
+
+  <input id="auth-name" placeholder="Display name (for sign up)">
+  <input id="auth-email" type="email" placeholder="Email address">
+  <input id="auth-password" type="password" placeholder="Password">
+
+  <button id="auth-signup" class="primary">Sign Up</button>
+  <button id="auth-login" class="primary">Sign In</button>
+  <button id="auth-logout" style="display:none;">Sign Out</button>
+
+  <p id="auth-message"></p>
+  </section>
 
 <section class="comments-section" id="comments">
   <h2>Community Comments</h2>
   <p>Share your thoughts about Voidora.</p>
 
-  <input id="comment-username" placeholder="Your username">
+  
 
   <textarea id="comment-text" placeholder="Write a comment..."></textarea>
 
