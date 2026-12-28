@@ -387,18 +387,51 @@ main {
   </section>
   <div class="empty" id="empty">No matching wallpapers. Try another search.</div>
   <p class="note">Free wallpapers by Voidora.</p>
-  <section id="auth-section" class="comments-section" style="display:none;">
-  <h2>Voidora Account</h2>
+  <section id="auth-section" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:#000b;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+">
+  <div style="
+    background:#151f30;
+    padding:25px;
+    border-radius:16px;
+    width:100%;
+    max-width:420px;
+    position:relative;
+  ">
 
-  <input id="auth-name" placeholder="Display name (for sign up)">
-  <input id="auth-email" type="email" placeholder="Email address">
-  <input id="auth-password" type="password" placeholder="Password">
+    <button id="auth-close" style="float:right;">✕</button>
 
-  <button id="auth-signup" class="primary">Sign Up</button>
-  <button id="auth-login" class="primary">Sign In</button>
-  <button id="auth-logout" style="display:none;">Sign Out</button>
+    <h2 id="auth-title">Login</h2>
+    <p id="auth-subtitle">Welcome back!</p>
 
-  <p id="auth-message"></p>
+    <input id="auth-name" placeholder="Display name" style="display:none;">
+    <input id="auth-email" type="email" placeholder="Email address">
+    <input id="auth-password" type="password" placeholder="Password">
+
+    <button id="auth-login" class="primary">Login</button>
+    <button id="auth-signup" class="primary" style="display:none;">Register</button>
+    <button id="auth-logout" style="display:none;">Sign Out</button>
+
+    <p id="auth-message"></p>
+
+    <p id="auth-register-text">
+      Don't have an account?
+      <a href="#" id="auth-register-link">Register</a>
+    </p>
+
+    <p id="auth-login-text" style="display:none;">
+      Already have an account?
+      <a href="#" id="auth-login-link">Login</a>
+    </p>
+
+  </div>
   </section>
 
 <section class="comments-section" id="comments">
@@ -671,17 +704,60 @@ const commentsList = document.getElementById('comments-list');
 let currentUser = null;
 
 document.getElementById('auth-open').addEventListener('click', () => {
-  authSection.style.display =
-    authSection.style.display === 'none' ? 'block' : 'none';
+  authSection.style.display = 'flex';
 });
+
+document.getElementById('auth-close').addEventListener('click', () => {
+  authSection.style.display = 'none';
+});
+
+function showAuthMode(mode) {
+  const registering = mode === 'register';
+
+  authName.style.display = registering ? 'block' : 'none';
+  authSignup.style.display = registering ? 'block' : 'none';
+  authLogin.style.display = registering ? 'none' : 'block';
+
+  document.getElementById('auth-title').textContent =
+    registering ? 'Register' : 'Login';
+
+  document.getElementById('auth-subtitle').textContent =
+    registering ? 'Create your account' : 'Welcome back!';
+
+  document.getElementById('auth-register-text').style.display =
+    registering ? 'none' : 'block';
+
+  document.getElementById('auth-login-text').style.display =
+    registering ? 'block' : 'none';
+
+  authMessage.textContent = '';
+}
+
+document.getElementById('auth-register-link').addEventListener('click', e => {
+  e.preventDefault();
+  showAuthMode('register');
+});
+
+document.getElementById('auth-login-link').addEventListener('click', e => {
+  e.preventDefault();
+  showAuthMode('login');
+});
+
+showAuthMode('login');
 
 function updateAuthUI(user) {
   currentUser = user;
 
-  authSignup.style.display = user ? 'none' : '';
-  authLogin.style.display = user ? 'none' : '';
-  authLogout.style.display = user ? '' : 'none';
-  authName.style.display = user ? 'none' : '';
+  authSignup.style.display = 'none';
+  authLogin.style.display = user ? 'none' : 'block';
+  authLogout.style.display = user ? 'block' : 'none';
+
+  authName.style.display = 'none';
+
+  document.getElementById('auth-register-text').style.display =
+    user ? 'none' : 'block';
+
+  document.getElementById('auth-login-text').style.display = 'none';
 
   authMessage.textContent = user
     ? 'Signed in as ' + (user.user_metadata.display_name || 'User')
@@ -757,7 +833,18 @@ authLogout.addEventListener('click', async () => {
 
 pixoraDB.auth.onAuthStateChange((event, session) => {
   updateAuthUI(session?.user || null);
+
+  if (session?.user) {
+    authSection.style.display = 'none';
+  }
 });
+
+async function checkLogin() {
+  const { data } = await pixoraDB.auth.getSession();
+  updateAuthUI(data.session?.user || null);
+}
+
+checkLogin();
 
 async function loadComments() {
   const { data, error } = await pixoraDB
