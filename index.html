@@ -161,19 +161,18 @@ main {
 /* VOIDORA WALLHAVEN-STYLE RESPONSIVE LAYOUT */
 
 
-/* VOIDORA DESKTOP GALLERY */
+/* VOIDORA DESKTOP MASONRY GALLERY */
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  align-items: start;
+  columns: 4 210px;
+  column-gap: 14px;
 }
 
 .card {
+  display: inline-block;
   width: 100%;
-  min-width: 0;
-  margin: 0;
+  break-inside: avoid;
+  margin: 0 0 14px;
   background: #11111f;
   border: 1px solid #29243f;
   border-radius: 12px;
@@ -185,6 +184,8 @@ main {
   display: block;
   width: 100%;
   height: auto;
+  min-height: 0;
+  max-height: none;
   object-fit: contain;
   background: #202034;
 }
@@ -194,32 +195,6 @@ main {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
-}
-
-.filters {
-  scrollbar-width: thin;
-}
-
-.card {
-  display: inline-block;
-  width: 100%;
-  break-inside: avoid;
-  margin: 0 0 14px;
-  min-width: 0;
-}
-
-.card img {
-  display: block;
-  width: 100%;
-  height: auto !important;
-  min-height: 0;
-  max-height: none;
-  aspect-ratio: auto;
-  object-fit: contain;
-}
-
-.info {
   flex-wrap: wrap;
 }
 
@@ -335,7 +310,7 @@ main {
   >
 
   <button class="hide-mobile" id="auth-open">
-    Sign in / Sign up
+    Sign in 
   </button>
 </header>
   
