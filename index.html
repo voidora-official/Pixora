@@ -289,6 +289,33 @@ main {
 #comments-list {
   margin-top: 22px;
 }
+  #pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 30px 0;
+}
+
+#page-numbers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#pagination input {
+  width: 75px;
+  padding: 10px;
+  background: #151526;
+  color: white;
+  border: 1px solid #33334e;
+  border-radius: 8px;
+}
+
+#pagination span {
+  color: #aaa8c4;
+}
 </style>
 </head>
 <body>
@@ -532,31 +559,95 @@ function getCards() {
   return [...document.querySelectorAll('#gallery .card')];
 }
 
+let currentPage = 1;
+const wallpapersPerPage = 20;
+
 function filter() {
   const q = search.value.toLowerCase().trim();
-  let shown = 0;
 
-  getCards().forEach(card => {
+  const filteredCards = getCards().filter(card => {
     const title = (card.dataset.title || '').toLowerCase();
-const cat = (card.dataset.cat || '').toLowerCase();
+    const cat = (card.dataset.cat || '').toLowerCase();
 
-const matchesCategory =
-  category.toLowerCase() === 'all' ||
-  cat === category.toLowerCase();
+    const matchesCategory =
+      category.toLowerCase() === 'all' ||
+      cat === category.toLowerCase();
 
-const matchesSearch =
-  title.includes(q) || cat.includes(q);
+    const matchesSearch =
+      title.includes(q) || cat.includes(q);
 
-    // Show selected wallpaper on homepage;show all match when searching.
-    const visible = matchesCategory && matchesSearch;
-
-    card.style.display = visible ? '' : 'none';
-    if (visible) shown++;
+    return matchesCategory && matchesSearch;
   });
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredCards.length / wallpapersPerPage)
+  );
+
+  currentPage = Math.min(currentPage, totalPages);
+
+  getCards().forEach(card => card.style.display = 'none');
+
+  const start = (currentPage - 1) * wallpapersPerPage;
+  const pageCards = filteredCards.slice(
+    start,
+    start + wallpapersPerPage
+  );
+
+  pageCards.forEach(card => card.style.display = '');
+
   document.getElementById('empty').style.display =
-    shown ? 'none' : 'block';
+    filteredCards.length ? 'none' : 'block';
+
+  renderPagination(totalPages);
 }
+  function renderPagination(totalPages) {
+  const container = document.getElementById('page-numbers');
+  container.innerHTML = '';
+
+  const prev = document.getElementById('prev-page');
+  const next = document.getElementById('next-page');
+
+  prev.disabled = currentPage === 1;
+  next.disabled = currentPage === totalPages;
+
+  for (let i = 1; i <= totalPages; i++) {
+    const btn = document.createElement('button');
+    btn.textContent = i;
+
+    if (i === currentPage) {
+      btn.classList.add('active');
+    }
+
+    btn.addEventListener('click', () => {
+      currentPage = i;
+      filter();
+    });
+
+    container.appendChild(btn);
+  }
+}
+
+document.getElementById('prev-page').addEventListener('click', () => {
+  if (currentPage > 1) {
+    currentPage--;
+    filter();
+  }
+});
+
+document.getElementById('next-page').addEventListener('click', () => {
+  currentPage++;
+  filter();
+});
+
+document.getElementById('go-page').addEventListener('click', () => {
+  const page = Number(document.getElementById('page-jump').value);
+
+  if (page >= 1) {
+    currentPage = page;
+    filter();
+  }
+});
 
 document.querySelectorAll('#filters button').forEach(button => {
   button.addEventListener('click', () => {
