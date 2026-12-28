@@ -412,11 +412,20 @@ main {
     <p id="auth-subtitle">Welcome back!</p>
 
     <input id="auth-name" placeholder="Display name" style="display:none;">
-    <input id="auth-email" type="email" placeholder="Email address">
-    <input id="auth-password" type="password" placeholder="Password">
 
-    <button id="auth-login" class="primary">Login</button>
-    <button id="auth-signup" class="primary" style="display:none;">Register</button>
+<input id="auth-email" type="email" placeholder="Email address">
+
+<input id="auth-otp" type="text"
+       placeholder="Enter 6-digit OTP"
+       maxlength="6"
+       style="display:none;">
+
+    <button id="auth-login" class="primary">Send OTP</button>
+<button id="auth-signup" class="primary" style="display:none;">Send OTP</button>
+
+<button id="auth-verify" class="primary" style="display:none;">
+  Verify OTP
+</button>
     <button id="auth-logout" style="display:none;">Sign Out</button>
 
     <p id="auth-message"></p>
@@ -508,6 +517,8 @@ main {
     <p>Pixora uses GitHub Pages and Supabase to operate the website. Public content may be visible to other visitors.</p>
 
     <p>Do not share private information such as passwords, phone numbers or home addresses.</p>
+    <p> Even if you share your personal information it will be your responsibility not ours</p>
+    <p>voidora image are taken from various platforms Even if we accidentally use the licenced image we will duely remove it if you want it to </p>
 
     <h3>Terms of Use</h3>
     <p>Use Pixora respectfully. Do not upload harmful content, spam, or content you do not have permission to share.</p>
@@ -691,9 +702,10 @@ const authMessage = document.getElementById('auth-message');
 
 const authName = document.getElementById('auth-name');
 const authEmail = document.getElementById('auth-email');
-const authPassword = document.getElementById('auth-password');
+const authOtp = document.getElementById('auth-otp');
 
 const authSignup = document.getElementById('auth-signup');
+const authVerify = document.getElementById('auth-verify');
 const authLogin = document.getElementById('auth-login');
 const authLogout = document.getElementById('auth-logout');
 
@@ -713,6 +725,11 @@ document.getElementById('auth-close').addEventListener('click', () => {
 
 function showAuthMode(mode) {
   const registering = mode === 'register';
+  authOtp.style.display = 'none';
+authVerify.style.display = 'none';
+authOtp.value = '';
+authSignup.disabled = false;
+authLogin.disabled = false;
 
   authName.style.display = registering ? 'block' : 'none';
   authSignup.style.display = registering ? 'block' : 'none';
@@ -764,62 +781,74 @@ function updateAuthUI(user) {
     : 'Please sign in to post comments.';
 }
 
-authSignup.addEventListener('click', async () => {
-  const name = authName.value.trim();
+async function sendOTP(isRegistering) {
   const email = authEmail.value.trim();
-  const password = authPassword.value;
+  const name = authName.value.trim();
 
-  if (!name || !email || !password) {
-    authMessage.textContent = 'Fill in all three fields.';
+  if (!email) {
+    authMessage.textContent = 'Enter your email address.';
+    return;
+  }
+
+  if (isRegistering && !name) {
+    authMessage.textContent = 'Enter your display name.';
     return;
   }
 
   if (name.length > 30) {
-    authMessage.textContent = 'Display name must be 30 characters or less.';
+    authMessage.textContent = 'Name must be 30 characters or less.';
     return;
   }
 
   authSignup.disabled = true;
+  authLogin.disabled = true;
 
-  const { data, error } = await pixoraDB.auth.signUp({
+  const { error } = await pixoraDB.auth.signInWithOtp({
     email,
-    password,
     options: {
-      data: { display_name: name }
+      shouldCreateUser: isRegistering,
+      data: isRegistering ? { display_name: name } : undefined
     }
   });
 
   authSignup.disabled = false;
+  authLogin.disabled = false;
 
   if (error) {
     authMessage.textContent = error.message;
     return;
   }
 
-  if (data.session) {
-    authMessage.textContent = 'Account created successfully!';
-  } else {
-    authMessage.textContent =
-      'Check your email to confirm your account, then sign in.';
-  }
-});
+  authOtp.style.display = 'block';
+  authVerify.style.display = 'block';
+  authSignup.style.display = 'none';
+  authLogin.style.display = 'none';
 
-authLogin.addEventListener('click', async () => {
+  authMessage.textContent = 'OTP sent! Check your email.';
+}
+
+authSignup.addEventListener('click', () => sendOTP(true));
+authLogin.addEventListener('click', () => sendOTP(false));
+
+authVerify.addEventListener('click', async () => {
   const email = authEmail.value.trim();
-  const password = authPassword.value;
+  const token = authOtp.value.trim();
 
-  if (!email || !password) {
-    authMessage.textContent = 'Enter your email and password.';
+  if (!email || !token) {
+    authMessage.textContent = 'Enter your email and OTP.';
     return;
   }
 
-  const { error } = await pixoraDB.auth.signInWithPassword({
+  const { error } = await pixoraDB.auth.verifyOtp({
     email,
-    password
+    token,
+    type: 'email'
   });
 
   if (error) {
     authMessage.textContent = error.message;
+  } else {
+    authMessage.textContent = 'Login successful!';
   }
 });
 
