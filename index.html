@@ -151,11 +151,44 @@ main {
 /* VOIDORA WALLHAVEN-STYLE RESPONSIVE LAYOUT */
 
 
-/* VOIDORA MASONRY GALLERY */
+/* VOIDORA DESKTOP GALLERY */
 
 .grid {
-  columns: 4 210px;
-  column-gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.card {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  background: #11111f;
+  border: 1px solid #29243f;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: #202034;
+}
+
+.info {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filters {
+  scrollbar-width: thin;
 }
 
 .card {
