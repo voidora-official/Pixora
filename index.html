@@ -730,7 +730,50 @@ declineBtn.addEventListener("click", () => {
 });
 </script>
 <script>
+function openWallpaper(w) {
+  let page = document.getElementById('wallpaper-detail');
 
+  if (!page) {
+    page = document.createElement('div');
+    page.id = 'wallpaper-detail';
+
+    page.style.cssText = `
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      background:#111;
+      color:white;
+      overflow-y:auto;
+      padding:20px;
+    `;
+
+    document.body.appendChild(page);
+  }
+
+  page.innerHTML = '';
+
+  const back = document.createElement('button');
+  back.textContent = '← Back';
+  back.onclick = () => page.style.display = 'none';
+
+  const title = document.createElement('h2');
+  title.textContent = w.title || 'Wallpaper';
+
+  const image = document.createElement('img');
+  image.src = w.image_url;
+  image.style.cssText =
+    'width:100%;max-height:75vh;object-fit:contain;display:block;margin:20px auto;';
+
+  const download = document.createElement('a');
+  download.href = w.image_url;
+  download.download = '';
+  download.textContent = '⬇ Download Wallpaper';
+  download.style.cssText =
+    'display:inline-block;padding:14px 22px;background:#7c3aed;color:white;text-decoration:none;border-radius:8px;';
+
+  page.append(back, title, image, download);
+  page.style.display = 'block';
+}
 async function loadSupabaseWallpapers() {
   const { data, error } = await pixoraDB
     .from('wallpapers')
@@ -775,7 +818,7 @@ if (!data || data.length === 0) {
 
     card.dataset.cat = (w.category || '').trim().toLowerCase();
     card.dataset.title = (w.title || '').toLowerCase();
-    card.dataset.home = selected.includes(w) ? 'yes' : 'no';
+    
 
     const img = document.createElement('img');
     img.src = w.image_url;
@@ -793,6 +836,9 @@ if (!data || data.length === 0) {
     card.appendChild(img);
     card.appendChild(info);
     gallery.appendChild(card);
+    card.addEventListener('click', () => {
+  openWallpaper(w);
+});
   });
 
   filter();
