@@ -821,6 +821,7 @@ const { count: views, error: viewError } = await pixoraDB
 
 document.getElementById('view-count').textContent =
   viewError ? '—' : (views ?? 0);
+}
 async function loadSupabaseWallpapers() {
   const { data, error } = await pixoraDB
     .from('wallpapers')
@@ -874,6 +875,8 @@ if (!data || data.length === 0) {
   });
 
   console.log('Loaded wallpaper cards:', gallery.children.length);
+filter();
+}
 }
 alert('Supabase loading function reached!');
 alert('Script reached the bottom!');
