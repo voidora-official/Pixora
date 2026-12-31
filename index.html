@@ -656,11 +656,15 @@ document.querySelectorAll('#filters button').forEach(button => {
 
     button.classList.add('active');
     category = button.dataset.cat;
-    filter();
+currentPage = 1;
+filter();
   });
 });
 
-search.addEventListener('input', filter);
+search.addEventListener('input', () => {
+  currentPage = 1;
+  filter();
+});
 
 document.getElementById('gallery').addEventListener('click', event => {
   const button = event.target.closest('.like');
