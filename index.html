@@ -764,7 +764,31 @@ function openWallpaper(w) {
   image.style.cssText =
     'width:100%;max-height:75vh;object-fit:contain;display:block;margin:20px auto;';
 
-  const download = document.createElement('a');
+  const download = document.createElement('button');
+download.textContent = '⬇ Download Wallpaper';
+
+download.onclick = async () => {
+  try {
+    download.textContent = 'Downloading...';
+
+    const response = await fetch(w.image_url);
+    if (!response.ok) throw new Error('Download failed');
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = (w.title || 'wallpaper') + '.jpg';
+    link.click();
+
+    URL.revokeObjectURL(url);
+    download.textContent = '⬇ Download Wallpaper';
+  } catch (error) {
+    download.textContent = 'Download failed';
+    alert('Could not download this image. Please try again.');
+  }
+};
   download.href = w.image_url;
   download.download = '';
   download.textContent = '⬇ Download Wallpaper';
