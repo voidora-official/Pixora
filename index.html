@@ -316,6 +316,29 @@ main {
 #pagination span {
   color: #aaa8c4;
 }
+  /* FINAL VOIDORA GALLERY FIX */
+
+#gallery {
+  display: block !important;
+  columns: 4 210px;
+  column-gap: 14px;
+}
+
+#gallery .card {
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 14px;
+  break-inside: avoid;
+}
+
+#gallery .card img {
+  width: 100%;
+  height: auto !important;
+  min-height: 0;
+  max-height: none;
+  display: block;
+  object-fit: contain;
+}
 </style>
 </head>
 <body>
