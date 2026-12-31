@@ -730,7 +730,7 @@ declineBtn.addEventListener("click", () => {
 });
 </script>
 <script>
-function openWallpaper(w) {
+async function openWallpaper(w) {
   let page = document.getElementById('wallpaper-detail');
 
   if (!page) {
@@ -802,6 +802,12 @@ download.onclick = async () => {
 
   page.append(back, title, stats, image, download);
   page.style.display = 'block';
+  const { count: views } = await pixoraDB
+  .from('wallpaper_views')
+  .select('*', { count: 'exact', head: true })
+  .eq('wallpaper_id', w.id);
+
+document.getElementById('view-count').textContent = views ?? 0;
 }
 async function loadSupabaseWallpapers() {
   const { data, error } = await pixoraDB
