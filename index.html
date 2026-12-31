@@ -802,13 +802,25 @@ download.onclick = async () => {
 
   page.append(back, title, stats, image, download);
   page.style.display = 'block';
-  const { count: views } = await pixoraDB
+  let visitorId = localStorage.getItem('voidora_visitor_id');
+
+if (!visitorId) {
+  visitorId = crypto.randomUUID();
+  localStorage.setItem('voidora_visitor_id', visitorId);
+}
+
+await pixoraDB.from('wallpaper_views').insert({
+  wallpaper_id: w.id,
+  visitor_id: visitorId
+});
+
+const { count: views, error: viewError } = await pixoraDB
   .from('wallpaper_views')
   .select('*', { count: 'exact', head: true })
   .eq('wallpaper_id', w.id);
 
-document.getElementById('view-count').textContent = views ?? 0;
-}
+document.getElementById('view-count').textContent =
+  viewError ? '—' : (views ?? 0);
 async function loadSupabaseWallpapers() {
   const { data, error } = await pixoraDB
     .from('wallpapers')
