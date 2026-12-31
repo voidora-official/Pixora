@@ -758,6 +758,15 @@ function openWallpaper(w) {
 
   const title = document.createElement('h2');
   title.textContent = w.title || 'Wallpaper';
+  const stats = document.createElement('div');
+stats.style.cssText =
+  'display:flex;gap:25px;justify-content:center;margin:20px 0;font-size:16px;';
+
+stats.innerHTML = `
+  <span>👁 <b id="view-count">0</b> Views</span>
+  <span>♥ <b id="like-count">0</b> Likes</span>
+  <span>⬇ <b id="download-count">0</b> Downloads</span>
+`;
 
   const image = document.createElement('img');
   image.src = w.image_url;
@@ -789,13 +798,9 @@ download.onclick = async () => {
     alert('Could not download this image. Please try again.');
   }
 };
-  download.href = w.image_url;
-  download.download = '';
-  download.textContent = '⬇ Download Wallpaper';
-  download.style.cssText =
-    'display:inline-block;padding:14px 22px;background:#7c3aed;color:white;text-decoration:none;border-radius:8px;';
+  
 
-  page.append(back, title, image, download);
+  page.append(back, title, stats, image, download);
   page.style.display = 'block';
 }
 async function loadSupabaseWallpapers() {
@@ -819,22 +824,7 @@ if (!data || data.length === 0) {
   const gallery = document.getElementById('gallery');
   gallery.innerHTML = '';
 
-  const anime = data.filter(w =>
-    (w.category || '').toLowerCase() === 'anime'
-  );
-
-  const scenery = data.filter(w =>
-    ['nature', 'aesthetic', 'night'].includes(
-      (w.category || '').toLowerCase()
-    )
-  );
-
-  const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
-
-  const selected = [
-    ...shuffle(anime).slice(0, Math.ceil(anime.length / 2)),
-    ...shuffle(scenery).slice(0, Math.ceil(scenery.length / 2))
-  ];
+  
 
   data.forEach(w => {
     const card = document.createElement('article');
