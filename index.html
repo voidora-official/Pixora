@@ -754,6 +754,12 @@ async function openWallpaper(w) {
 
   const back = document.createElement('button');
   back.textContent = '← Back';
+  back.style.cssText = `
+  padding:14px 28px;
+  font-size:18px;
+  border-radius:10px;
+  cursor:pointer;
+`;
   back.onclick = () => page.style.display = 'none';
 
   const title = document.createElement('h2');
@@ -775,6 +781,17 @@ stats.innerHTML = `
 
   const download = document.createElement('button');
 download.textContent = '⬇ Download Wallpaper';
+  download.style.cssText = `
+  padding:18px 35px;
+  font-size:20px;
+  font-weight:bold;
+  border-radius:12px;
+  cursor:pointer;
+  width:100%;
+  max-width:400px;
+  display:block;
+  margin:20px auto;
+`;
 
 download.onclick = async () => {
   try {
@@ -790,7 +807,18 @@ download.onclick = async () => {
     link.href = url;
     link.download = (w.title || 'wallpaper') + '.jpg';
     link.click();
+await pixoraDB.from('wallpaper_downloads').insert({
+  wallpaper_id: w.id,
+  visitor_id: visitorId
+});
 
+const { count: downloads } = await pixoraDB
+  .from('wallpaper_downloads')
+  .select('*', { count: 'exact', head: true })
+  .eq('wallpaper_id', w.id);
+
+document.getElementById('download-count').textContent =
+  downloads ?? 0;
     URL.revokeObjectURL(url);
     download.textContent = '⬇ Download Wallpaper';
   } catch (error) {
