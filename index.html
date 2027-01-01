@@ -824,10 +824,16 @@ download.onclick = async () => {
     link.href = url;
     link.download = (w.title || 'wallpaper') + '.jpg';
     link.click();
-await pixoraDB.from('wallpaper_downloads').insert({
-  wallpaper_id: w.id,
-  visitor_id: visitorId
-});
+const { error: insertError } = await pixoraDB
+  .from('wallpaper_views')
+  .insert({
+    wallpaper_id: w.id,
+    visitor_id: visitorId
+  });
+
+if (insertError) {
+  alert('View insert error: ' + insertError.message);
+}
 
 const { count: downloads } = await pixoraDB
   .from('wallpaper_downloads')
