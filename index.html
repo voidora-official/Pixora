@@ -839,7 +839,7 @@ if (!data || data.length === 0) {
   alert('Supabase connected, but no wallpapers were returned.');
   return;
 }
-
+alert('Wallpapers received: ' + data.length);
   const gallery = document.getElementById('gallery');
   gallery.innerHTML = '';
 
