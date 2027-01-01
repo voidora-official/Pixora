@@ -896,6 +896,10 @@ const { count: views, error: viewError } = await pixoraDB
   .select('*', { count: 'exact', head: true })
   .eq('wallpaper_id', w.id);
 
+if (viewError) {
+  alert('View count error: ' + viewError.message);
+}
+
 document.getElementById('view-count').textContent =
   viewError ? '—' : (views ?? 0);
 }
