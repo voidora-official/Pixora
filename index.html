@@ -845,7 +845,33 @@ document.getElementById('download-count').textContent =
 };
   
 
-  page.append(back, title, stats, likeButton, image, download);
+  const relatedTitle = document.createElement('h2');
+relatedTitle.textContent = 'Related Wallpapers';
+relatedTitle.style.cssText = 'margin-top:40px;text-align:left;';
+
+const related = document.createElement('div');
+related.style.cssText = `
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin-top:20px;
+`;
+
+const relatedWallpapers = document.querySelectorAll('.card');
+
+relatedWallpapers.forEach(card => {
+  if (
+    card.dataset.cat === (w.category || '').toLowerCase() &&
+    card.dataset.title !== (w.title || '').toLowerCase()
+  ) {
+    const img = card.querySelector('img').cloneNode();
+    img.style.cssText = 'width:100%;height:150px;object-fit:cover;border-radius:10px;cursor:pointer;';
+    img.onclick = () => card.click();
+related.appendChild(img);
+  }
+});
+
+page.append(back, title, stats, image, likeButton, download, relatedTitle, related);
   page.style.display = 'block';
   let visitorId = localStorage.getItem('voidora_visitor_id');
 
