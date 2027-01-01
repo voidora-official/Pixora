@@ -370,7 +370,7 @@ main {
   <div class="hero-slides">
     <img src="gojo-banner.png" class="hero-slide active" alt="Gojo">
     <img src="Naruto-banner.jpg" class="hero-slide" alt="naruto">
-    <img src="voidora.banner.png" class="hero-slide" alt="voidora">
+    <img src="void.png" class="hero-slide" alt="void">
   </div>
 
   <div class="hero-overlay">
@@ -778,7 +778,19 @@ stats.innerHTML = `
   <span>♥ <b id="like-count">0</b> Likes</span>
   <span>⬇ <b id="download-count">0</b> Downloads</span>
 `;
-
+const likeButton = document.createElement('button');
+likeButton.textContent = '♡ Like';
+likeButton.style.cssText = `
+  padding:15px 35px;
+  font-size:20px;
+  background:#292044;
+  color:white;
+  border:1px solid #805ad5;
+  border-radius:12px;
+  cursor:pointer;
+  display:block;
+  margin:15px auto;
+`;
   const image = document.createElement('img');
   image.src = w.image_url;
   image.style.cssText =
@@ -833,7 +845,7 @@ document.getElementById('download-count').textContent =
 };
   
 
-  page.append(back, title, stats, image, download);
+  page.append(back, title, stats, likeButton, image, download);
   page.style.display = 'block';
   let visitorId = localStorage.getItem('voidora_visitor_id');
 
