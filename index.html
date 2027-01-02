@@ -339,24 +339,70 @@ main {
 #gallery .card { position:relative; }
 #gallery .view-star {
   position:absolute;
-  top:9px;
-  right:9px;
+  top:10px;
+  right:10px;
   z-index:2;
   display:flex;
   align-items:center;
-  gap:5px;
-  padding:7px 10px;
-  border:1px solid #ffffff35;
-  border-radius:20px;
-  background:#090914d9;
+  gap:7px;
+  padding:10px 14px;
+  border:1px solid #ffffff45;
+  border-radius:22px;
+  background:#090914e8;
   color:#fff;
-  font-size:13px;
-  font-weight:750;
+  font-size:16px;
+  font-weight:800;
   line-height:1;
   pointer-events:none;
-  box-shadow:0 2px 10px #0008;
+  box-shadow:0 3px 12px #0009;
 }
-#gallery .view-star .star-icon { color:#facc15; font-size:15px; }
+#gallery .view-star .star-icon { color:#facc15; font-size:19px; }
+
+/* Larger detail-page statistics and side-by-side action buttons */
+#wallpaper-detail .wallpaper-stats {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:22px 0;
+}
+#wallpaper-detail .wallpaper-stats span {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:12px 17px;
+  border:1px solid #45405f;
+  border-radius:12px;
+  background:#1a1930;
+  font-size:18px;
+  font-weight:700;
+}
+#wallpaper-detail .wallpaper-stats b {
+  font-size:20px;
+  color:#fff;
+}
+#wallpaper-detail .wallpaper-actions {
+  display:flex;
+  justify-content:center;
+  align-items:stretch;
+  gap:14px;
+  width:100%;
+  max-width:620px;
+  margin:18px auto;
+}
+#wallpaper-detail .wallpaper-actions button {
+  flex:1;
+  width:auto!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:17px 20px!important;
+  font-size:18px!important;
+}
+@media (max-width:480px) {
+  #wallpaper-detail .wallpaper-actions { gap:8px; }
+  #wallpaper-detail .wallpaper-actions button { padding:14px 10px!important; font-size:15px!important; }
+}
 
 #gallery .card img {
   width: 100%;
@@ -797,8 +843,7 @@ async function openWallpaper(w) {
   const title = document.createElement('h2');
   title.textContent = w.title || 'Wallpaper';
   const stats = document.createElement('div');
-stats.style.cssText =
-  'display:flex;gap:25px;justify-content:center;margin:20px 0;font-size:16px;';
+stats.className = 'wallpaper-stats';
 
 stats.innerHTML = `
   <span>👁 <b id="view-count">0</b> Views</span>
@@ -838,6 +883,10 @@ download.className = 'detail-download-button';
   display:block;
   margin:20px auto;
 `;
+
+const actionRow = document.createElement('div');
+actionRow.className = 'wallpaper-actions';
+actionRow.append(likeButton, download);
 
 download.onclick = async () => {
   try {
@@ -914,7 +963,7 @@ related.appendChild(img);
   }
 });
 
-page.append(back, title, stats, image, likeButton, download, relatedTitle, related);
+page.append(back, title, stats, image, actionRow, relatedTitle, related);
   page.style.display = 'block';
 
   let visitorId = localStorage.getItem('voidora_visitor_id');
