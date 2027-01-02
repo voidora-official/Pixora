@@ -953,9 +953,9 @@ page.append(back, title, stats, image, likeButton, download, relatedTitle, relat
     viewCountError ? '—' : (views ?? 0);
 
   // Keep the thumbnail's star counter in sync after this wallpaper is opened.
-  const currentCard = [...document.querySelectorAll('#gallery .card')]
-    .find(card => card.dataset.title === (w.title || '').toLowerCase()
-      && card.dataset.cat === (w.category || '').trim().toLowerCase());
+  const currentCard = document.querySelector(
+    `#gallery .card[data-wallpaper-id="${String(w.id)}"]`
+  );
   const currentStarCount = currentCard?.querySelector('.view-star-count');
   if (currentStarCount) currentStarCount.textContent =
     viewCountError ? '—' : (views ?? 0);
@@ -1038,6 +1038,7 @@ if (!data || data.length === 0) {
   data.forEach(w => {
     const card = document.createElement('article');
     card.className = 'card';
+    card.dataset.wallpaperId = String(w.id);
 
     card.dataset.cat = (w.category || '').trim().toLowerCase();
     card.dataset.title = (w.title || '').toLowerCase();
