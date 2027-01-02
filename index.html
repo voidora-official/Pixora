@@ -825,23 +825,24 @@ download.onclick = async () => {
     link.download = (w.title || 'wallpaper') + '.jpg';
     link.click();
 const { error: insertError } = await pixoraDB
-  .from('wallpaper_views')
+  .from('wallpaper_downloads')
   .insert({
     wallpaper_id: w.id,
     visitor_id: visitorId
   });
 
 if (insertError) {
-  alert('View insert error: ' + insertError.message);
+  throw insertError;
 }
 
-const { count: downloads } = await pixoraDB
+const { count: downloads, error: downloadCountError } = await pixoraDB
   .from('wallpaper_downloads')
   .select('*', { count: 'exact', head: true })
   .eq('wallpaper_id', w.id);
 
-document.getElementById('download-count').textContent =
-  downloads ?? 0;
+if (downloadCountError) throw downloadCountError;
+
+document.getElementById('download-count').textContent = downloads ?? 0;
     URL.revokeObjectURL(url);
     download.textContent = '⬇ Download Wallpaper';
   } catch (error) {
@@ -879,29 +880,91 @@ related.appendChild(img);
 
 page.append(back, title, stats, image, likeButton, download, relatedTitle, related);
   page.style.display = 'block';
+
   let visitorId = localStorage.getItem('voidora_visitor_id');
+  if (!visitorId) {
+    visitorId = crypto.randomUUID();
+    localStorage.setItem('voidora_visitor_id', visitorId);
+  }
 
-if (!visitorId) {
-  visitorId = crypto.randomUUID();
-  localStorage.setItem('voidora_visitor_id', visitorId);
-}
+  // Record this wallpaper view.
+  const { error: viewInsertError } = await pixoraDB
+    .from('wallpaper_views')
+    .insert({ wallpaper_id: w.id, visitor_id: visitorId });
 
-await pixoraDB.from('wallpaper_views').insert({
-  wallpaper_id: w.id,
-  visitor_id: visitorId
-});
+  if (viewInsertError) {
+    console.error('View insert error:', viewInsertError);
+  }
 
-const { count: views, error: viewError } = await pixoraDB
-  .from('wallpaper_views')
-  .select('*', { count: 'exact', head: true })
-  .eq('wallpaper_id', w.id);
+  // Load all three totals.
+  const [
+    { count: views, error: viewCountError },
+    { count: likes, error: likeCountError },
+    { count: downloads, error: downloadCountError }
+  ] = await Promise.all([
+    pixoraDB.from('wallpaper_views')
+      .select('*', { count: 'exact', head: true })
+      .eq('wallpaper_id', w.id),
+    pixoraDB.from('likes')
+      .select('*', { count: 'exact', head: true })
+      .eq('wallpaper_id', w.id),
+    pixoraDB.from('wallpaper_downloads')
+      .select('*', { count: 'exact', head: true })
+      .eq('wallpaper_id', w.id)
+  ]);
 
-if (viewError) {
-  alert('View count error: ' + viewError.message);
-}
+  document.getElementById('view-count').textContent =
+    viewCountError ? '—' : (views ?? 0);
+  document.getElementById('like-count').textContent =
+    likeCountError ? '—' : (likes ?? 0);
+  document.getElementById('download-count').textContent =
+    downloadCountError ? '—' : (downloads ?? 0);
 
-document.getElementById('view-count').textContent =
-  viewError ? '—' : (views ?? 0);
+  // Check whether this browser has already liked this wallpaper.
+  const { data: existingLike, error: existingLikeError } = await pixoraDB
+    .from('likes')
+    .select('id')
+    .eq('wallpaper_id', w.id)
+    .eq('visitor_id', visitorId)
+    .limit(1)
+    .maybeSingle();
+
+  if (existingLikeError) {
+    console.error('Like lookup error:', existingLikeError);
+  }
+
+  const alreadyLiked = Boolean(existingLike);
+  likeButton.disabled = alreadyLiked;
+  likeButton.textContent = alreadyLiked ? '♥ Liked' : '♡ Like';
+
+  likeButton.onclick = async () => {
+    if (likeButton.disabled) return;
+    likeButton.disabled = true;
+    likeButton.textContent = 'Liking...';
+
+    const { error: likeInsertError } = await pixoraDB
+      .from('likes')
+      .insert({ wallpaper_id: w.id, visitor_id: visitorId });
+
+    if (likeInsertError) {
+      console.error('Like insert error:', likeInsertError);
+      likeButton.disabled = false;
+      likeButton.textContent = '♡ Like';
+      alert('Could not save your like: ' + likeInsertError.message);
+      return;
+    }
+
+    const { count: updatedLikes, error: updatedLikeCountError } = await pixoraDB
+      .from('likes')
+      .select('*', { count: 'exact', head: true })
+      .eq('wallpaper_id', w.id);
+
+    document.getElementById('like-count').textContent =
+      updatedLikeCountError ? '—' : (updatedLikes ?? 0);
+
+    likeButton.textContent = '♥ Liked';
+    likeButton.disabled = true;
+  };
 }
 async function loadSupabaseWallpapers() {
   const { data, error } = await pixoraDB
