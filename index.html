@@ -334,6 +334,30 @@ main {
   break-inside: avoid;
 }
 
+
+/* View total badge displayed over each wallpaper thumbnail */
+#gallery .card { position:relative; }
+#gallery .view-star {
+  position:absolute;
+  top:9px;
+  right:9px;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:7px 10px;
+  border:1px solid #ffffff35;
+  border-radius:20px;
+  background:#090914d9;
+  color:#fff;
+  font-size:13px;
+  font-weight:750;
+  line-height:1;
+  pointer-events:none;
+  box-shadow:0 2px 10px #0008;
+}
+#gallery .view-star .star-icon { color:#facc15; font-size:15px; }
+
 #gallery .card img {
   width: 100%;
   height: auto !important;
@@ -927,6 +951,15 @@ page.append(back, title, stats, image, likeButton, download, relatedTitle, relat
 
   document.getElementById('view-count').textContent =
     viewCountError ? '—' : (views ?? 0);
+
+  // Keep the thumbnail's star counter in sync after this wallpaper is opened.
+  const currentCard = [...document.querySelectorAll('#gallery .card')]
+    .find(card => card.dataset.title === (w.title || '').toLowerCase()
+      && card.dataset.cat === (w.category || '').trim().toLowerCase());
+  const currentStarCount = currentCard?.querySelector('.view-star-count');
+  if (currentStarCount) currentStarCount.textContent =
+    viewCountError ? '—' : (views ?? 0);
+
   document.getElementById('like-count').textContent =
     likeCountError ? '—' : (likes ?? 0);
   document.getElementById('download-count').textContent =
@@ -1015,6 +1048,12 @@ if (!data || data.length === 0) {
     img.alt = w.title || 'Wallpaper';
     img.loading = 'lazy';
 
+    // Star badge showing how many times this wallpaper has been opened.
+    const viewStar = document.createElement('div');
+    viewStar.className = 'view-star';
+    viewStar.innerHTML = '<span class="star-icon">★</span><span class="view-star-count">…</span>';
+    viewStar.setAttribute('aria-label', 'Wallpaper view count');
+    
     const info = document.createElement('div');
     info.className = 'info';
 
@@ -1024,11 +1063,22 @@ if (!data || data.length === 0) {
 
     info.appendChild(title);
     card.appendChild(img);
+    card.appendChild(viewStar);
     card.appendChild(info);
     gallery.appendChild(card);
+
+    // Load the saved total for this wallpaper onto its thumbnail.
+    pixoraDB.from('wallpaper_views')
+      .select('*', { count: 'exact', head: true })
+      .eq('wallpaper_id', w.id)
+      .then(({ count, error }) => {
+        const countLabel = viewStar.querySelector('.view-star-count');
+        if (countLabel) countLabel.textContent = error ? '—' : (count ?? 0);
+      });
+
     card.addEventListener('click', () => {
-  openWallpaper(w);
-});
+      openWallpaper(w);
+    });
   });
 
   console.log('Loaded wallpaper cards:', gallery.children.length);
