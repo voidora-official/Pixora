@@ -404,7 +404,8 @@ main {
   #wallpaper-detail .wallpaper-actions button { padding:14px 10px!important; font-size:15px!important; }
 }
 
-#gallery .card img {
+#gallery .card img,
+#gallery .card video {
   width: 100%;
   height: auto !important;
   min-height: 0;
@@ -864,10 +865,18 @@ likeButton.style.cssText = `
   display:block;
   margin:15px auto;
 `;
-  const image = document.createElement('img');
-  image.src = w.image_url;
-  image.style.cssText =
+  const isVideo = /\.(mp4|webm|ogg)(?:[?#]|$)/i.test(w.image_url || '');
+  const media = document.createElement(isVideo ? 'video' : 'img');
+  media.src = w.image_url;
+  media.style.cssText =
     'width:100%;max-height:75vh;object-fit:contain;display:block;margin:20px auto;';
+  if (isVideo) {
+    media.controls = true;
+    media.autoplay = true;
+    media.muted = true;
+    media.loop = true;
+    media.playsInline = true;
+  }
 
   const download = document.createElement('button');
 download.textContent = '⬇ Download Wallpaper';
@@ -963,7 +972,7 @@ related.appendChild(img);
   }
 });
 
-page.append(back, title, stats, image, actionRow, relatedTitle, related);
+page.append(back, title, stats, media, actionRow, relatedTitle, related);
   page.style.display = 'block';
 
   let visitorId = localStorage.getItem('voidora_visitor_id');
@@ -1093,10 +1102,19 @@ if (!data || data.length === 0) {
     card.dataset.title = (w.title || '').toLowerCase();
     
 
-    const img = document.createElement('img');
+    const isVideo = /\.(mp4|webm|ogg)(?:[?#]|$)/i.test(w.image_url || '');
+    const img = document.createElement(isVideo ? 'video' : 'img');
     img.src = w.image_url;
     img.alt = w.title || 'Wallpaper';
-    img.loading = 'lazy';
+    if (isVideo) {
+      img.muted = true;
+      img.autoplay = true;
+      img.loop = true;
+      img.playsInline = true;
+      img.preload = 'metadata';
+    } else {
+      img.loading = 'lazy';
+    }
 
     // Star badge showing how many times this wallpaper has been opened.
     const viewStar = document.createElement('div');
