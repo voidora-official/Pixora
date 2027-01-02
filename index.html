@@ -60,7 +60,10 @@ main {
   object-fit: contain;
   background: #202034;
 }
-.info{padding:10px 12px;display:flex;align-items:center;gap:8px}.title{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.like{background:#25253a;padding:7px 10px}.like.liked{color:#ff7ca8}.download{background:#6d28d9;padding:8px 11px;border-radius:9px;text-decoration:none;color:white;font-weight:600;font-size:13px}
+.info{padding:10px 12px;display:flex;align-items:center;gap:8px}.title{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.like{background:#dc2626;color:#fff;padding:8px 12px;border-radius:9px;transition:transform .2s,filter .2s,box-shadow .2s}.like:hover{background:#ef4444;filter:brightness(1.08)}.like.liked{background:#991b1b;color:#fff}.download{background:#16a34a;padding:9px 13px;border-radius:9px;text-decoration:none;color:white;font-weight:700;font-size:13px;transition:transform .2s,filter .2s,box-shadow .2s}.download:hover{background:#22c55e;filter:brightness(1.08);transform:translateY(-2px)}
+@keyframes voidoraLikePop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes voidoraDownloadPulse{0%{transform:scale(1);box-shadow:0 0 0 0 #22c55e88}50%{transform:scale(1.04);box-shadow:0 0 0 10px #22c55e00}100%{transform:scale(1);box-shadow:0 0 0 0 #22c55e00}}
+.detail-like-button{background:#dc2626!important;color:#fff!important;border:1px solid #f87171!important;transition:transform .2s,filter .2s}.detail-like-button:hover{background:#ef4444!important;transform:translateY(-2px)}.detail-like-button:disabled{background:#991b1b!important;opacity:.9}.detail-download-button{background:#16a34a!important;color:#fff!important;border:1px solid #4ade80!important;transition:transform .2s,filter .2s}.detail-download-button:hover{background:#22c55e!important;transform:translateY(-2px)}.detail-like-button.animate-like{animation:voidoraLikePop .42s ease}.detail-download-button.animate-download{animation:voidoraDownloadPulse .65s ease}
 .empty{display:none;color:var(--muted);padding:30px;text-align:center}.note{color:var(--muted);font-size:12px;margin:20px 0}
 
   
@@ -780,6 +783,7 @@ stats.innerHTML = `
 `;
 const likeButton = document.createElement('button');
 likeButton.textContent = '♡ Like';
+likeButton.className = 'detail-like-button';
 likeButton.style.cssText = `
   padding:15px 35px;
   font-size:20px;
@@ -798,6 +802,7 @@ likeButton.style.cssText = `
 
   const download = document.createElement('button');
 download.textContent = '⬇ Download Wallpaper';
+download.className = 'detail-download-button';
   download.style.cssText = `
   padding:18px 35px;
   font-size:20px;
@@ -812,6 +817,10 @@ download.textContent = '⬇ Download Wallpaper';
 
 download.onclick = async () => {
   try {
+    download.disabled = true;
+    download.classList.remove('animate-download');
+    void download.offsetWidth;
+    download.classList.add('animate-download');
     download.textContent = 'Downloading...';
 
     const response = await fetch(w.image_url);
@@ -843,11 +852,14 @@ const { count: downloads, error: downloadCountError } = await pixoraDB
 if (downloadCountError) throw downloadCountError;
 
 document.getElementById('download-count').textContent = downloads ?? 0;
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
     download.textContent = '⬇ Download Wallpaper';
+    download.disabled = false;
   } catch (error) {
     download.textContent = 'Download failed';
-    alert('Could not download this image. Please try again.');
+    download.disabled = false;
+    alert('Could not download this image or record the download. Please check the image host and Supabase permissions.');
+    setTimeout(() => { download.textContent = '⬇ Download Wallpaper'; }, 1800);
   }
 };
   
@@ -963,6 +975,7 @@ page.append(back, title, stats, image, likeButton, download, relatedTitle, relat
       updatedLikeCountError ? '—' : (updatedLikes ?? 0);
 
     likeButton.textContent = '♥ Liked';
+    likeButton.classList.add('animate-like');
     likeButton.disabled = true;
   };
 }
